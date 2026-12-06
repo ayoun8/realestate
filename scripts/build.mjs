@@ -1,3 +1,4 @@
+import './export-reviewed.mjs';
 import {readFile,writeFile,mkdir,readdir,copyFile} from 'node:fs/promises';
 const files={};
 async function collect(dir){

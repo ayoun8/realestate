@@ -26,13 +26,13 @@
         sphere: thread("BiggerPockets · Marketing as a new agent", bp + "522356-how-do-i-market-myself-as-a-new-agent", "Agents describe working with people they know and recording the context of each conversation."),
         tips: thread("BiggerPockets · What agents would do first", bp + "917148-agents-whats-your-1-tip-plus-new-book", "Practitioners discuss learning contracts and strengthening existing relationships."),
         brokerage: thread("BiggerPockets · Choosing a brokerage", bp + "1289234-newly-licensed-salesperson-seeking-advice-on-brokerage-selection", "Agents describe different mentoring experiences and who owned their contact records."),
-        first: thread("Reddit · How agents found a first client", reddit + "realtors/comments/k3i9tp/how_did_you_get_your_first_client_in_your_career/", "Personal accounts include an open-house connection after weeks of hosting. These are individual outcomes."),
-        follow: thread("Reddit · What changed after year one", reddit + "realtors/comments/wcnc0u/for_agents_who_made_little_to_no_commission_their/", "Agents describe missed follow-ups and the habits they adopted."),
-        reset: thread("Reddit · Rebuilding an agent’s routines", reddit + "realtors/comments/1rfqps4/stepping_back_and_relaunching_changed_my_business/", "A self-described top-ten agent at one office reports rebuilding past-client and lead follow-up. The rank is self-reported."),
-        open: thread("Reddit · Open-house follow-up routines", reddit + "realtors/comments/1rfgng0/for_agents_converting_from_open_houses/", "Agents describe sending a personal note the day of the event and setting aside time for follow-up."),
-        quiet: thread("Reddit · When open houses bring few clients", reddit + "RealEstate/comments/1w3oj05/open_houses_arent_the_goldmine_of_clients_i/", "Visitors and agents explain why attendance alone can be a poor measure of intent."),
-        highPrice: thread("Reddit · A listing with no showings", reddit + "realtors/comments/1g3xl3o/overpriced_listing/", "An agent describes the difficulty of revisiting price after two quiet weeks."),
-        listing: thread("Reddit · A seller’s asking-price expectations", reddit + "realtors/comments/1s7y9v1/listing_appointments_seller_wants_too_much_for/", "An agent describes sellers comparing their own home with active listings in other areas."),
+        first: thread("Reddit · Hosting office agents’ open houses as a new licensee", reddit + "realtors/comments/1c40epi/is_it_wise_of_me_to_host_other_agents_open_houses/", "A new licensee (April 2024) describes hosting colleagues’ open houses; replies say presenting yourself as knowledgeable helps you meet buyers. Individual experiences."),
+        follow: thread("BiggerPockets · New agent, any tips?", "https://www.biggerpockets.com/forums/12/topics/1055993-new-agent-any-tips", "An agent suggests choosing at least three free lead-generation activities and blocking two hours every morning for them."),
+        reset: thread("BiggerPockets · Advice for newer agents", bp + "718241-advice-for-newby-realtors", "An agent recommends choosing a plan and sticking with it for more than a year, and warns against chasing every new idea."),
+        open: thread("RISMedia · A rookie agent’s 100 open houses in 100 days (2025)", "https://www.rismedia.com/2025/05/12/agent-attempts-100-open-houses-in-100-days-in-rookie-rat-race/", "One agent followed up with a text, then a thank-you note, then a personal message. He held 78 open houses, and some produced no leads. One person’s experience."),
+        quiet: guidance("NAR · Don’t expect to sell the home at an open house", "https://www.nar.realtor/news/real-estate-news/sales-marketing/don-t-expect-to-sell-the-home-at-an-open-house", "NAR magazine article: hosting to find one on-the-spot buyer is the wrong goal."),
+        network: thread("BiggerPockets · How to network as a new agent", bp + "1100063-how-to-network-as-new-agent", "A practicing agent suggests offering to run open houses or show houses for experienced colleagues."),
+        broker: thread("RISMedia · How a broker helped a new agent hold open houses (2020)", "https://www.rismedia.com/2020/01/08/conversions-luxury-open-houses/", "The author recalls that, with no listings of her own, her broker arranged open houses other agents didn’t want to hold."),
         income: survey("NAR · Agent income and business expenses", "https://www.nar.realtor/agent-income", "The 2025 Member Profile summary reports $8,100 annually for members with two years of experience or less. This is national group data."),
         buyer: guidance("NAR · Written buyer agreements", nar + "consumer-guide-to-written-buyer-agreements", "Practice guidance covers timing, negotiable services and clearly defined compensation."),
         hosting: guidance("NAR · Open houses and buyer agreements", nar + "consumer-guide-to-open-houses-and-written-agreements", "Attending an open house independently differs from working with an agent who arranges a private tour."),
@@ -57,13 +57,13 @@
         sources: refs.map(id => sources[id])
     });
     window.guides = [
-        guide("Find your first real estate clients", "Finding clients", "You can start with no personal contacts. Meet people through your brokerage, public events, and helpful follow-through.", "BiggerPockets practitioners recommend working with experienced agents and hosting open houses. These are possible starting channels, not promised leads. The scripts are practice examples.", [
+        guide("Find your first real estate clients", "Finding clients", "You can start with no personal contacts. Meet people through your brokerage, public events, and helpful follow-through.", "Practitioners on BiggerPockets and Reddit describe helping experienced agents and hosting open houses. These are possible starting channels, not promised leads. The scripts are practice examples.", [
             "Call your office administrator. Say: “I’m newly licensed and ready to work. Which experienced agent could use help preparing for an open house this weekend?” Write down the name and time to follow up.",
             "Ask the agent if you may shadow first. If approved, confirm the address, hours, your role, what the seller permits, and who answers questions you cannot verify.",
             "At the event, greet visitors and ask what brought them in. Do not pressure someone who is browsing or already represented. If a visitor asks you to check something, repeat the question back and ask where to send the verified answer.",
             "If open houses are unavailable, choose a local public event or a Korean community organization. Ask its organizer whether a short homebuying Q&A or bilingual handout would help. Get permission before posting or collecting contact details.",
             "Track people only after they ask for information or agree to a follow-up. Write exactly what you promised and the date. If nobody responds, ask your mentor to review your approach and try another channel."
-        ], ["brokerage", "open", "quiet", "network"]),
+        ], ["brokerage", "broker", "network", "open", "quiet"]),
         guide("Set up with your broker", "Getting started", "Find the person who will review your first deal before a client needs an answer.", "Brokerage experiences in these threads vary. The questions below help you discover how your own office operates.", [
             "Ask your supervising broker to confirm your active affiliation, approved advertising identity, insurance arrangements, local form library and listing-system access before offering services.",
             "Ask for a real example: “If our buyer wants to submit an offer Saturday at six, who reviews it and how do we reach them?” Save the primary and backup contacts.",
@@ -122,18 +122,18 @@
             "Ask your broker to review missing attachments, names, dates and delivery instructions. Explain the practical cost of waiving a protection and direct legal questions to an attorney.",
             "Have the buyer review and authorize the final version. Submit using the required method, retain delivery confirmation and calendar the offer expiry. Verify acceptance and delivery with your broker before treating the file as under contract."
         ], ["contingencies", "offers", "tips"]),
-        guide("Prepare a seller pricing meeting", "Working with sellers", "Help an owner understand what comparable homes actually sold for.", "One agent describes sellers relying on distant active listings. NAR explains the characteristics that matter to pricing.", [
+        guide("Prepare a seller pricing meeting", "Working with sellers", "Help an owner understand what comparable homes actually sold for.", "NAR explains the characteristics that matter to pricing. The meeting sequence is our suggested practice routine.", [
             "Ask when the seller needs to move, what price they have in mind and how they arrived at it. Visit the home and verify its size, condition and relevant improvements.",
             "Build a comparative market analysis using recent closed sales similar in location, type, condition and size. Keep active listings in a separate group to show what else buyers can choose today.",
             "Walk through each comparison in plain English. If a nearby sale included a renovation yours lacks, explain why that weakens the comparison. Tell the owner when the evidence is thin.",
             "Discuss an asking-price range and an estimated net sheet with stated assumptions. Explain that the seller chooses the price. Agree when you will review traffic and new competing listings."
-        ], ["price", "listing", "highPrice"]),
-        guide("Update a seller when traffic is quiet", "Working with sellers", "Give the owner evidence and one decision they can make this week.", "A real agent’s quiet listing illustrates the problem. The reporting cadence and decision sequence are suggested practices.", [
+        ], ["price"]),
+        guide("Update a seller when traffic is quiet", "Working with sellers", "Give the owner evidence and one decision they can make this week.", "NAR explains what goes into a price. The reporting cadence and decision sequence are our suggested practices.", [
             "Agree on an update day and communication method at the listing appointment. Call on that day even if zero buyers visited.",
             "Report verified inquiries, completed showings, repeated feedback and new nearby sales. Label unavailable numbers as unknown. Separate an individual opinion from a pattern.",
             "Check the listing photos, showing access, property condition and price against current competition. If online attention is high but visits are low, first test whether the viewing instructions work.",
             "Present two concrete options with tradeoffs, such as improving access this week or discussing a revised price after a new comparable closes. Record the seller’s decision and next review date."
-        ], ["highPrice", "listing", "price"]),
+        ], ["price"]),
         guide("Compare offers side by side", "Working with sellers", "Help a seller see the money, timing and risk in each offer.", "NAR identifies several factors beyond the headline price. These examples illustrate how to make them visible.", [
             "Create one column per offer. Use the same rows for all: price, seller credits, financing, deposit, conditions, timelines, requested repairs and possession.",
             "Show one arithmetic example: $410,000 with $12,000 requested credits leaves $398,000 before other costs. A $400,000 offer with no credits leaves $400,000 on that same basis. Verify all other terms before comparing net proceeds.",

@@ -157,6 +157,33 @@ const saleLessons = [{
         finish: 'The closing office confirmed the status, possession followed the contract, and the brokerage file is complete.'
     }
 ];
+saleLessons.unshift(setupLesson);
+
+function lessonDetailHtml(lesson, index) {
+    const d = lessonDetails[lesson.title];
+    if (!d) return { pre: '', post: '' };
+    const list = items => '<ul>' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    const practice = d.practice.map((p, k) => `<fieldset class="practice" data-practice="${index}-${k}"><legend>${esc(p.q)}</legend>${p.choices.map((c, j) => `<label class="choice"><input type="radio" name="p${index}-${k}" value="${j}"> ${esc(c)}</label>`).join('')}<button type="button" class="secondary" data-check="${index}-${k}">Check my answer</button><p class="practicefeedback" aria-live="polite"></p></fieldset>`).join('');
+    return {
+        pre: `<section class="panel lessondetail"><h2>Before you start</h2>${list(d.before)}
+    <h2>Gather these first</h2>${list(d.gather)}
+    <h2>Words to know</h2><dl class="terms">${d.terms.map(([t, def]) => '<dt>' + esc(t) + '</dt><dd>' + esc(def) + '</dd>').join('')}</dl></section>`,
+        post: `<section class="panel lessondetail"><h2>A realistic example</h2><p>${esc(d.example)}</p><p class="meta">Names, addresses and figures are fictional.</p>
+    <h2>Mistakes to avoid</h2>${list(d.mistakes)}
+    <h2>When to bring in your broker or another professional</h2><p>${esc(d.broker)}</p></section>
+    <section class="panel"><h2>Practice</h2><p class="meta">Practice questions are our own exercises.</p>${practice}</section>`
+    };
+}
+
+function checkPractice(id) {
+    const [i, k] = id.split('-').map(Number);
+    const p = lessonDetails[saleLessons[i].title].practice[k];
+    const box = document.querySelector('[data-practice="' + id + '"]');
+    const picked = box.querySelector('input:checked');
+    const out = box.querySelector('.practicefeedback');
+    if (!picked) { out.textContent = 'Choose an answer first.'; return; }
+    out.textContent = (Number(picked.value) === p.answer ? 'Correct. ' : 'Not quite. The best answer is: ' + p.choices[p.answer] + '. ') + p.why;
+}
 
 function firstSalePage(raw) {
     const index = Number(raw || 0);
@@ -166,17 +193,20 @@ function firstSalePage(raw) {
         return;
     }
     const done = state.saleDone || {};
-    const sources = [...(lesson.refs || []).map(k => saleSources[k]), ...G[lesson.guide].sources];
+    const sources = [...(lesson.refs || []).map(k => saleSources[k]), ...G[lesson.guide].sources].filter(Boolean);
     const route = lesson.link;
+    const detail = lessonDetailHtml(lesson, index);
     app.innerHTML = `<article class="reader"><a class="back" href="#today">Today</a>
     <div class="eyebrow">Your first sale · Lesson ${index+1} of ${saleLessons.length}</div><h1>${esc(lesson.title)}</h1>
     <nav class="toolbar"><label class="field">Choose a lesson<select id="saleJump">${saleLessons.map((l,i)=>`<option value="${i}" ${i===index?'selected':''}>${i+1}. ${esc(l.title)}${done[i]?' ✓':''}</option>`).join('')}</select></label></nav>
-    <section class="panel"><h2>${esc(lesson.action)}</h2><ol class="lessonsteps">${lesson.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>
+    ${detail.pre}
+    <section class="panel"><h2>Steps · ${esc(lesson.action)}</h2><ol class="lessonsteps">${lesson.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>
     <div class="note"><strong>Try saying this</strong><p>${esc(lesson.script)}</p></div>
-    ${index===4?offerPractice():''}
-    <p><strong>Done when</strong> · ${esc(lesson.finish)}</p><div class="actions"><button class="primary" id="useLesson">${esc(lesson.button)}</button>
+    ${lesson.title==='Prepare a purchase contract'?offerPractice():''}
+    <p><strong>You are done when</strong> · ${esc(lesson.finish)}</p><div class="actions"><button class="primary" id="useLesson">${esc(lesson.button)}</button>
     <button class="secondary" id="finishLesson">${done[index]?'Continue': 'Mark practiced and continue'}</button></div>
     ${lesson.extra!==undefined?'<p class="actions"><a href="#guide/'+lesson.extra+'">Find a Korean-speaking community opportunity</a></p>':''}</section>
+    ${detail.post}
     <details class="moretools"><summary>Sources and further reading</summary><p>The scripts and practice deals are original examples.</p>${sources.map(sourceItem).join('')}</details></article>`;
     $('#saleJump').onchange = e => location.hash = 'sale/' + e.target.value;
     $('#useLesson').onclick = () => {
@@ -196,7 +226,8 @@ function firstSalePage(raw) {
         save();
         location.hash = index + 1 < saleLessons.length ? 'sale/' + (index + 1) : 'today'
     };
-    if (index === 4) wirePractice();
+    if (lesson.title === 'Prepare a purchase contract') wirePractice();
+    app.querySelectorAll('[data-check]').forEach(b => b.onclick = () => checkPractice(b.dataset.check));
 }
 
 function offerPractice() {

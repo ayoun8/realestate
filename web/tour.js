@@ -2,7 +2,9 @@ const tourStops = [
     ['Start with Today', 'The green button opens your next task. Tick its box when you finish.', 'Start this step', 'home'],
     ['Keep track of people', 'Open Contacts to save a name, who will follow up, and when.', 'Contacts', 'people'],
     ['Write an email', 'Open Email, choose a template, and edit it. You decide when to send.', 'Email', 'mail'],
-    ['Find an answer', 'Use Guides for a checklist or Ask a question for a short answer. Sources holds the research.', 'Ask a question', 'spark']
+    ['Follow the course in order', 'Lessons go from setting up with your broker to handing over keys. Each one lists what to gather, the steps, mistakes to avoid and a practice question.', 'Start this step', 'book'],
+    ['Find an answer', 'Use Guides for a checklist or Ask a question for a short answer with its source. Sources holds the research.', 'Ask a question', 'spark'],
+    ['Your progress stays on this device', 'Everything is saved in this browser only. At the bottom of any page, “Where is my progress saved?” lets you copy a backup.', 'Replay tutorial', 'calendar']
 ];
 const tourDialog = document.createElement('dialog');
 tourDialog.className = 'tour';

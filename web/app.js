@@ -42,7 +42,8 @@ const defaults = {
         goal: 100000,
         gross: 10000,
         split: 70,
-        fee: 500
+        fee: 500,
+        fixed: 4000
     }
 };
 let state;
@@ -55,11 +56,32 @@ try {
     state = structuredClone(defaults)
 }
 
+// Lessons gained a new first lesson (broker setup); shift earlier progress by one.
+if (state.saleDone && !state.saleV) {
+    state.saleDone = Object.fromEntries(Object.entries(state.saleDone).map(([k, v]) => [Number(k) + 1, v]));
+}
+state.saleV = 2;
+
+function notice(text) {
+    let n = document.getElementById('notice');
+    if (!n) {
+        n = document.createElement('div');
+        n.id = 'notice';
+        n.className = 'notice';
+        n.setAttribute('role', 'status');
+        document.body.append(n);
+    }
+    n.textContent = text;
+    n.hidden = false;
+    clearTimeout(notice.t);
+    notice.t = setTimeout(() => n.hidden = true, 6000);
+}
+
 function save() {
     try {
         localStorage.setItem('fieldwork-v1', JSON.stringify(state))
     } catch {
-        alert('This browser could not save your changes. Check browser storage before closing.')
+        notice('This browser could not save your changes. Use “Where is my progress saved?” at the bottom of the page to copy a backup.')
     }
 }
 save();
@@ -78,8 +100,8 @@ function card(i, n) {
     return '<a class="guide" href="#guide/' + i + '"><div class="thumb t' + n % 3 + '"><img alt="" src="art/' + arts[n % 3] + '.svg"></div><div class="cardtext"><div class="eyebrow">' + esc(g.category) + '</div><h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p></div></a>'
 }
 const dailyTasks = () => day() === 1 ? [
-    ['Ask your office about shadowing an open house', '15 min', '#sale/0'],
-    ['Draft a warm introduction', '10 min', '#outreach'],
+    ['Ask your office about shadowing an open house', '15 min', '#sale/1'],
+    ['Draft a professional introduction', '10 min', '#outreach'],
     ['Plan your first open house', '20 min', '#guide/' + featured()[1]]
 ] : [
     ['Review follow-ups due today', '10 min', '#contacts'],
@@ -105,7 +127,7 @@ function today() {
     <h2>${next ? esc(next[0]) : 'You’re finished for today.'}</h2>
     <p>${next ? (lessonIndex>=0 ? 'First-sale lesson '+(lessonIndex+1)+' of '+saleLessons.length+' · '+saleLessons[lessonIndex].title : prompts[tasks.indexOf(next)]) : 'Your progress is saved on this device.'}</p>
     <button class="primary" data-go="${next ? next[2].slice(1) : 'plan'}">${next ? 'Start this step' : 'See my 90-day plan'}</button></div></section>
-    <div class="actions"><a href="#sale/4">Practice a contract</a><a href="#sale/3">Help a seller</a><a href="#sale/7">Prepare for closing</a></div>
+    <div class="actions"><a href="#sale/5">Practice a contract</a><a href="#sale/4">Help a seller</a><a href="#sale/8">Prepare for closing</a></div>
     <section class="panel daily"><div class="panelhead"><h2>Today’s checklist</h2><span class="count">${count} of 3 done</span></div>
     ${taskRows}</section>
     <details class="moretools"><summary>My plan and starter guides</summary>
@@ -118,7 +140,7 @@ const allSources = () => [...new Map([...Object.values(saleSources).map(s => [s.
 }]))]).values()];
 
 function sourceItem(s) {
-    return '<div class="source"><div class="eyebrow">' + esc(s.kind || new URL(s.url).hostname) + '</div><h3><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + '</a></h3>' + (s.note ? '<p>' + esc(s.note) + '</p>' : '') + '<span class="meta">' + esc(new URL(s.url).hostname) + '</span></div>'
+    return '<div class="source"><div class="eyebrow">' + esc(s.kind || new URL(s.url).hostname) + '</div><h3><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + '</a></h3>' + (s.note ? '<p>' + esc(s.note) + '</p>' : '') + '<span class="meta">' + esc([new URL(s.url).hostname, s.juris, s.checked ? 'Checked ' + s.checked : ''].filter(Boolean).join(' · ')) + '</span></div>'
 }
 const field = (label, name, value = '', type = 'text', extra = '') => '<label class="field">' + esc(label) + '<input name="' + name + '" type="' + type + '" value="' + esc(value) + '" ' + extra + '></label>';
 const opts = (items, sel) => items.map(x => '<option ' + (sel === x ? 'selected' : '') + '>' + esc(x) + '</option>').join('');
@@ -180,7 +202,7 @@ const milestones = [
 ];
 
 function plan() {
-    app.innerHTML = head('Business planning', 'Your 90-day launch plan', 'A suggested schedule for two agents starting together. Adjust the pace with your managing broker.') + '<div class="two"><div>' + milestones.map(([k, t, p, re], i) => '<div class="phase"><div class="eyebrow">' + k + (i === (day() <= 14 ? 0 : day() <= 30 ? 1 : day() <= 60 ? 2 : 3) ? ' · Current phase' : '') + '</div><h3>' + t + '</h3><p>' + p + '</p><a href="#guide/' + findGuide(re) + '">Open related playbook</a></div>').join('') + '</div><section class="panel" style="align-self:start;margin-top:12px"><div class="eyebrow">Illustrative scenario</div><h2>Income planner</h2><p class="summary">Model a combined household target before taxes and fixed business expenses. Replace every example with your own figures.</p><form id="calculator">' + field('90-day household target ($)', 'goal', state.calc.goal, 'number', 'min="1" step="any" required') + field('Negotiated gross fee per closed side ($)', 'gross', state.calc.gross, 'number', 'min="0.01" step="any" required') + field('Household share after brokerage split (%)', 'split', state.calc.split, 'number', 'min="0.01" max="100" step="any" required') + field('Other costs per closed side ($)', 'fee', state.calc.fee, 'number', 'min="0" step="any" required') + '</form><div class="note" id="estimate" aria-live="polite"></div><p class="meta">One side means representing one party in one completed sale. Count a shared side once.</p><p class="note">For perspective, NAR’s 2025 Member Profile reported $8,100 in annual income for members with two years or less of experience. A six-figure quarter is an ambitious stretch goal. <a target="_blank" rel="noopener" href="https://www.nar.realtor/agent-income">Read NAR’s data</a>.</p></section></div>';
+    app.innerHTML = head('Business planning', 'Your 90-day launch plan', 'A suggested schedule for two agents starting together. Adjust the pace with your managing broker.') + '<div class="two"><div>' + milestones.map(([k, t, p, re], i) => '<div class="phase"><div class="eyebrow">' + k + (i === (day() <= 14 ? 0 : day() <= 30 ? 1 : day() <= 60 ? 2 : 3) ? ' · Current phase' : '') + '</div><h3>' + t + '</h3><p>' + p + '</p><a href="#guide/' + findGuide(re) + '">Open related playbook</a></div>').join('') + '</div><section class="panel" style="align-self:start;margin-top:12px"><div class="eyebrow">Illustrative scenario</div><h2>Income planner</h2><p class="summary">Model a combined household target before taxes and fixed business expenses. Replace every example with your own figures.</p><form id="calculator">' + field('90-day household target ($)', 'goal', state.calc.goal, 'number', 'min="1" step="any" required') + field('Negotiated gross fee per closed side ($)', 'gross', state.calc.gross, 'number', 'min="0.01" step="any" required') + field('Household share after brokerage split (%)', 'split', state.calc.split, 'number', 'min="0.01" max="100" step="any" required') + field('Other costs per closed side ($)', 'fee', state.calc.fee, 'number', 'min="0" step="any" required') + field('Fixed costs for the 90 days: dues, MLS, insurance, marketing ($)', 'fixed', state.calc.fixed ?? 4000, 'number', 'min="0" step="any" required') + '</form><div class="note" id="estimate" aria-live="polite"></div><p class="meta">One side means representing one party in one completed sale. Count a shared side once.</p><p class="note">For perspective, NAR’s 2025 Member Profile reported $8,100 in annual income for members with two years or less of experience. A six-figure quarter is an ambitious stretch goal. <a target="_blank" rel="noopener" href="https://www.nar.realtor/agent-income">Read NAR’s data</a>.</p></section></div>';
     const form = $('#calculator');
 
     function calc() {
@@ -191,11 +213,16 @@ function plan() {
         let v = Object.fromEntries([...new FormData(form)].map(([k, n]) => [k, +n]));
         state.calc = v;
         save();
+        const usd = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
         let net = v.gross * v.split / 100 - v.fee;
-        $('#estimate').innerHTML = net <= 0 ? 'This scenario produces no positive income per side. Review the fee and costs.' : '<div class="metrics">' + Math.ceil(v.goal / net) + ' closed sides</div><p>Each side contributes ' + net.toLocaleString('en-US', {
-            style: 'currency',
-            currency: 'USD'
-        }) + ' after the split and per-side costs. Target ÷ income per side, rounded up.</p>'
+        const sides = Math.ceil((v.goal + v.fixed) / net);
+        $('#estimate').innerHTML = net <= 0 ? 'This scenario produces no positive income per side. Review the fee and costs.' : '<div class="metrics">' + sides + ' paid closed sides in 90 days</div>' +
+            '<p>About ' + Math.ceil(sides / 3) + ' per month, paid at closing. A sale usually needs weeks between contract and closing, so most of these would have to be under contract early in the period.</p>' +
+            '<ol class="math"><li>Your share per side: ' + usd(v.gross) + ' × ' + v.split + '% = ' + usd(v.gross * v.split / 100) + '</li>' +
+            '<li>Less per-side costs: ' + usd(v.gross * v.split / 100) + ' − ' + usd(v.fee) + ' = ' + usd(net) + '</li>' +
+            '<li>Target plus fixed costs: ' + usd(v.goal) + ' + ' + usd(v.fixed) + ' = ' + usd(v.goal + v.fixed) + '</li>' +
+            '<li>' + usd(v.goal + v.fixed) + ' ÷ ' + usd(net) + ' = ' + ((v.goal + v.fixed) / net).toFixed(1) + ', rounded up to ' + sides + '</li></ol>' +
+            '<p class="meta">Before income taxes. All figures are your assumptions, not data. $100,000 in 90 days is a stretch goal, not a promise.</p>'
     }
     form.oninput = calc;
     calc()
@@ -242,8 +269,13 @@ function editContact(id) {
 const templates = {
     'Ask to help at an open house': ['Could I help at an open house?', 'I’m a newly licensed agent in the office. Could I help set up or shadow you at an upcoming open house? I’d like to learn how you welcome visitors and follow up afterward.'],
     'Community organizer request': ['A bilingual homebuyer Q&A for your community', 'I’m a licensed real estate agent with [brokerage]. Would a short session on [specific topic] in Korean and English be helpful to your members? Anyone would be welcome. I’d be glad to follow your event and promotion guidelines. What questions have people been asking?'],
-    'Community organizer request · 한국어': ['한·영 주택 구입 설명회 문의', '저는 [중개회사 이름] 소속 부동산 중개인 [이름]입니다. 혹시 [구체적인 주제]에 대해 한국어와 영어로 짧은 설명회를 진행하면 회원분들께 도움이 될까요? 누구나 편하게 참석하실 수 있도록 준비하고, 행사 및 홍보 관련 지침도 따르겠습니다. 회원분들이 평소 궁금해하시는 점이 있다면 알려주시면 감사하겠습니다.'],
-    'Warm introduction': ['Introduction from [Brokerage]', 'I hope you have been well. I am writing to let you know that I am now a real estate agent with [Brokerage]. If you or someone you know is considering buying or selling a home, I would be pleased to answer questions or explain the process. Please feel free to contact me whenever it would be helpful.'],
+    'Community organizer request · 한국어': ['한·영 주택 구입 설명회 문의', '저는 [중개회사 이름] 소속 부동산 중개인 [이름]입니다. 혹시 [구체적인 주제]에 대해 한국어와 영어로 짧은 설명회를 진행하면 회원분들께 도움이 될까요? 누구나 편하게 참석하실 수 있도록 준비하고, 행사 및 홍보 관련 지침도 따르겠습니다. 회원분들이 평소 궁금해하시는 점이 있다면 알려주시면 감사하겠습니다.',
+        'I am [name], a real estate agent with [brokerage name]. Would a short session in Korean and English on [specific topic] be helpful to your members? I will prepare it so anyone can comfortably attend, and I will follow your event and promotion guidelines. If there are questions your members often ask, I would be grateful if you could let me know.'],
+    'Session announcement · 한국어': ['[날짜] 무료 주택 구입 기초 설명회 (한국어·영어)', '[단체 이름]의 승인을 받아 무료 주택 구입 기초 설명회를 안내해 드립니다.\n\n• 일시: [날짜], [시간]\n• 장소: [장소]\n• 내용: 주택 구입 절차, 대출 견적서(Loan Estimate) 읽는 법, 클로징 송금 사기 예방\n• 진행: [이름] ([중개회사 이름], 회사 전화 [회사 전화번호])\n\n이 설명회는 교육 목적이며, 참석하신다고 해서 어떤 서비스도 계약하실 필요가 없습니다. 연락처는 원하시는 분께만 받겠습니다.',
+        'With the approval of [organization name], we are pleased to announce a free introductory homebuying session.\n\n• Date and time: [date], [time]\n• Place: [location]\n• Topics: the steps of buying a home, how to read a Loan Estimate, and how to avoid closing wire-fraud scams\n• Presenter: [name] ([brokerage name], office phone [office phone])\n\nThis session is for education. Attending does not commit you to any service. We will take contact information only from those who ask for it.'],
+    'Follow-up after a session · 한국어': ['요청하신 주택 구입 자료를 보내드립니다', '[날짜] 설명회에 참석해 주셔서 감사합니다. 요청하신 [자료 이름]을 첨부해 드립니다.\n\n추가로 궁금하신 점이 있으시면 이 메일에 회신해 주시거나 [전화번호]로 연락 주십시오. 앞으로 이런 안내를 받고 싶지 않으시면 회신으로 알려 주시면 더 이상 연락드리지 않겠습니다.',
+        'Thank you for attending the session on [date]. I have attached the [resource name] you requested.\n\nIf you have any other questions, please reply to this email or call me at [phone number]. If you would prefer not to receive messages like this in the future, simply reply and I will not contact you again.'],
+    'Professional introduction': ['Introduction: [Your name], [Brokerage]', 'I am a licensed real estate agent with [Brokerage] in [service area]. I help buyers and sellers plan their move, price or find a home, and manage each step from contract to closing. Service is available in English and Korean.\n\nIf you or someone you know is considering a purchase or sale, reply to this email or call me at [phone] to arrange a no-obligation conversation. If you would prefer not to hear from me, reply and I will not contact you again.'],
     'Open-house follow-up': ['Follow-up from [Property Address]', 'Thank you for visiting the open house at [property address]. You asked about [specific question]. I confirmed the following with the listing agent: [verified information]. Please let me know if you would like any additional information.'],
     'Buyer consultation': ['Home-buying consultation', 'Thank you for speaking with me about your home search. I would be glad to schedule a consultation to discuss your priorities, timing, and questions about the buying process. Would [date and time] be convenient?'],
     'Seller update': ['Weekly update for [Property Address]', 'Here is the activity for your property this week: [verified showings and feedback]. [Add relevant, verified market update.] I recommend that we review the information together and discuss any next steps. Would [date and time] work for you?'],
@@ -255,7 +287,7 @@ let draftContact = '',
 function outreach() {
     let c = state.contacts.find(c => c.id === draftContact && c.stage !== 'Do not contact');
     const draft = draftCache || {};
-    app.innerHTML = head('Communication desk', 'Outreach studio', 'Select a message, personalize it, and review it before sending.') + '<div class="panel wide"><form id="compose"><div class="two"><label class="field">Message template<select name="template">' + opts(Object.keys(templates), draft.template || 'Warm introduction') + '</select></label><label class="field">Saved contact<select name="contact"><option value="">Enter recipient manually</option>' + state.contacts.filter(x => x.stage !== 'Do not contact').map(x => '<option value="' + esc(x.id) + '" ' + (x.id === (c?.id || draft.contact) ? 'selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label></div>' + field('Recipient email', 'email', c?.email || draft.email, 'email', 'required') + field('Subject', 'subject', draft.subject, 'text', 'required') + '<label class="field">Message<textarea name="body" rows="9" required></textarea></label><p class="muted">Use a personal or permission-based contact. Add your signature and brokerage-required disclosures.</p><div class="actions"><button class="primary" name="via" value="mail">Open in email app</button><button class="secondary" name="via" value="gmail">Open in Gmail</button></div></form></div>';
+    app.innerHTML = head('Communication desk', 'Outreach studio', 'Select a message, personalize it, and review it before sending.') + '<div class="panel wide"><form id="compose"><div class="two"><label class="field">Message template<select name="template">' + opts(Object.keys(templates), draft.template || 'Professional introduction') + '</select></label><label class="field">Saved contact<select name="contact"><option value="">Enter recipient manually</option>' + state.contacts.filter(x => x.stage !== 'Do not contact').map(x => '<option value="' + esc(x.id) + '" ' + (x.id === (c?.id || draft.contact) ? 'selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label></div>' + field('Recipient email', 'email', c?.email || draft.email, 'email', 'required') + field('Subject', 'subject', draft.subject, 'text', 'required') + '<label class="field">Message<textarea name="body" rows="9" required></textarea></label><div class="translation" id="translation"></div><p class="muted">Use a personal or permission-based contact. Add your signature and the firm name and phone your broker requires. Nothing is sent automatically: your email app opens so you can review and send it yourself.</p><div class="actions"><button class="primary" name="via" value="mail">Open in email app</button><button class="secondary" name="via" value="gmail">Open in Gmail</button><button class="secondary" type="button" id="copyDraft">Copy message</button></div><p class="meta" id="draftStatus" aria-live="polite"></p></form></div>';
     const f = $('#compose'),
         el = f.elements;
 
@@ -264,14 +296,29 @@ function outreach() {
             t = templates[el.template.value];
         el.email.value = person?.email || '';
         el.subject.value = t[0];
+        $('#translation').innerHTML = t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
         if (el.template.value.endsWith('한국어')) {
-            el.body.value = '안녕하세요.\n\n' + t[1] + '\n\n감사합니다.\n[이름 / 중개회사]';
+            el.body.value = '안녕하세요.\n\n' + t[1] + '\n\n감사합니다.\n[이름 / 중개회사 / 회사 전화번호]';
             return
         }
         el.body.value = (person ? 'Dear ' + person.name.split(' ')[0] : 'Hello') + ',\n\n' + t[1] + '\n\nBest,\n[Your name and brokerage]'
     }
     if (!draft.body || c) fill();
-    else el.body.value = draft.body;
+    else {
+        el.body.value = draft.body;
+        const t = templates[el.template.value];
+        $('#translation').innerHTML = t && t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
+    }
+    $('#copyDraft').onclick = async () => {
+        const text = el.subject.value + '\n\n' + el.body.value;
+        try {
+            await navigator.clipboard.writeText(text);
+            $('#draftStatus').textContent = 'Copied. Paste it into your email app.';
+        } catch {
+            el.body.select();
+            $('#draftStatus').textContent = 'Select the message text and copy it.';
+        }
+    };
 
     function cache() {
         draftCache = Object.fromEntries(new FormData(f));
@@ -286,7 +333,7 @@ function outreach() {
         e.preventDefault();
         const addr = el.email.value.trim();
         if (state.contacts.some(x => x.email && x.email.toLowerCase() === addr.toLowerCase() && x.stage === 'Do not contact')) {
-            alert('This recipient is marked Do not contact.');
+            $('#draftStatus').textContent = 'This recipient is marked Do not contact. The message was not opened.';
             return
         }
         cache();
@@ -297,6 +344,7 @@ function outreach() {
             view: 'cm',
             fs: '1'
         });
+        $('#draftStatus').textContent = 'Opening your email app. If nothing opens, use Copy message.';
         if (e.submitter.value === 'gmail') window.open('https://mail.google.com/mail/?' + u, '_blank', 'noopener');
         else location.href = 'mailto:' + encodeURIComponent(addr) + '?subject=' + encodeURIComponent(el.subject.value) + '&body=' + encodeURIComponent(el.body.value)
     }
@@ -329,7 +377,7 @@ function rank(q) {
 let questionVersion = 0;
 
 function coach(q = '') {
-    dialog('Ask Fieldwork', '<p class="muted">Ask one question. Leave out client details.</p><form class="askform" style="margin-top:16px" id="askform"><input name="q" placeholder="How do I find my first client?" aria-label="Your question" required><button class="send" aria-label="Ask question">' + icon('send') + '</button></form><div class="actions"><button class="secondary" data-question="How do I prepare for an open house?">Prepare an open house</button><button class="secondary" data-question="How do I follow up?">Follow up</button></div><div id="answer" aria-live="polite"></div>');
+    dialog('Ask Fieldwork', '<p class="muted">Ask one question. Leave out names and client details.</p><form class="askform" style="margin-top:16px" id="askform"><input name="q" placeholder="How do I find my first client?" aria-label="Your question" required><button class="send" aria-label="Ask question">' + icon('send') + '</button></form><div class="actions"><button class="secondary" data-question="How do I prepare for an open house?">Prepare an open house</button><button class="secondary" data-question="How do I follow up?">Follow up</button></div><div id="answer" aria-live="polite"></div>');
     $('#askform').onsubmit = e => {
         e.preventDefault();
         answer(e.target.q.value)
@@ -347,22 +395,32 @@ async function answer(q) {
     if (version !== questionVersion || !out.isConnected) return;
     out.innerHTML = '<div class="reply"><p class="short-answer">' + esc(result.text) + '</p>' +
         (result.source ? '<a class="sourceproof" target="_blank" rel="noopener noreferrer" href="' + esc(result.source.url) + '">' + esc(result.source.label) + '</a>' : '') +
+        (result.note ? '<p class="meta">' + esc(result.note) + '</p>' : '') +
         '<details class="morehelp"><summary>More help</summary><div id="related"></div>' +
-        '<button class="secondary" id="chatcopy">Copy question for ChatGPT</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT separately</a></details></div>';
+        '<p class="meta">For anything about a real contract, client or deadline, ask your broker or the right licensed professional.</p></details></div>';
     const guide = result.guide ?? rank(q)[0]?.i;
     if (!result.source) suggestQuestion(q, $('#related'));
     if (G[guide]) $('#related').innerHTML = '<a href="#guide/' + guide + '">Related guide: ' + esc(G[guide].title) + '</a>';
-    $('#chatcopy').onclick = async () => {
-        const prompt = 'Answer briefly. Cite direct evidence and flag anything unverified. Question: ' + q + (result.source ? '\nSource: ' + result.source.url : '');
+}
+
+function progressDialog() {
+    dialog('Where your progress is saved', '<p>Your lessons, checklists, contacts and calculator figures are saved <strong>in this web browser on this device only</strong>. They are not sent to us or to anyone else, and they do not appear on another computer or phone.</p>' +
+        '<p>If you clear your browser data or switch devices, copy a backup first. To move your progress, paste the backup on the other device.</p>' +
+        '<label class="field">Backup text<textarea id="backupText" rows="5"></textarea></label>' +
+        '<div class="actions"><button class="secondary" type="button" id="backupCopy">Copy my backup</button><button class="secondary" type="button" id="backupLoad">Restore from pasted backup</button></div><p class="meta" id="backupStatus" aria-live="polite"></p>');
+    $('#backupText').value = JSON.stringify(state);
+    $('#backupCopy').onclick = async () => {
+        try { await navigator.clipboard.writeText($('#backupText').value); $('#backupStatus').textContent = 'Copied. Save it somewhere safe, such as a note or an email to yourself.'; }
+        catch { $('#backupText').select(); $('#backupStatus').textContent = 'Select the text above and copy it.'; }
+    };
+    $('#backupLoad').onclick = () => {
         try {
-            await navigator.clipboard.writeText(prompt);
-            $('#chatcopy').textContent = 'Copied';
-        } catch {
-            const input = document.createElement('textarea');
-            input.value = prompt;
-            out.append(input);
-            input.select();
-        }
+            const data = JSON.parse($('#backupText').value);
+            if (typeof data !== 'object' || !data || !Array.isArray(data.contacts)) throw Error();
+            state = { ...defaults, ...data };
+            save();
+            $('#backupStatus').textContent = 'Restored. Your progress is back.';
+        } catch { $('#backupStatus').textContent = 'That text is not a Fieldwork backup. Nothing was changed.'; }
     };
 }
 
@@ -386,6 +444,7 @@ document.addEventListener('click', e => {
     if (b.dataset.go) location.hash = b.dataset.go;
     if (b.dataset.act === 'coach') coach();
     if (b.dataset.act === 'close') modal.close();
+    if (b.dataset.act === 'progress') progressDialog();
     if (b.dataset.act === 'newcontact') editContact();
     if (b.dataset.edit) editContact(b.dataset.edit);
     if (b.dataset.draft) {
