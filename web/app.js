@@ -1,3 +1,5 @@
+// Illustrations load from art/, or from window.ART when the site is bundled into one file.
+const artSrc = name => (window.ART && window.ART[name]) || 'art/' + name + '.svg';
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -101,7 +103,7 @@ const arts = ['rolodex', 'sign', 'desk'];
 function card(i, n) {
     let g = G[i];
     if (!g) return '';
-    return '<a class="guide" href="#guide/' + i + '"><div class="thumb t' + n % 3 + '"><img alt="" src="art/' + arts[n % 3] + '.svg"></div><div class="cardtext"><div class="eyebrow">' + esc(g.category) + '</div><h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p></div></a>'
+    return '<a class="guide" href="#guide/' + i + '"><div class="thumb t' + n % 3 + '"><img alt="" src="' + artSrc(arts[n % 3]) + '"></div><div class="cardtext"><div class="eyebrow">' + esc(g.category) + '</div><h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p></div></a>'
 }
 const dailyTasks = () => day() === 1 ? [
     ['Ask your office about shadowing an open house', '15 min', '#sale/1'],
@@ -126,7 +128,7 @@ function today() {
         ['You can start without a personal network.', 'Ask your office who needs help hosting.', 'Choose one local event or community group.'] :
         ['See who you promised to contact.', 'Write the message you agreed to send.', 'Find the next step in your 90-day plan.'];
     app.innerHTML = `<div class="intro"><h1>Today</h1><button class="secondary" data-tour="start">Show me around</button></div>
-    <section class="hero"><img class="heroart" src="art/hero.svg" alt=""><div class="copy">
+    <section class="hero"><img class="heroart" src="${artSrc('hero')}" alt=""><div class="copy">
     <span class="pill">${next ? 'Your next step' : 'Day complete'}</span>
     <h2>${next ? esc(next[0]) : 'You’re finished for today.'}</h2>
     <p>${next ? (lessonIndex>=0 ? 'First-sale lesson '+(lessonIndex+1)+' of '+saleLessons.length+' · '+saleLessons[lessonIndex].title : prompts[tasks.indexOf(next)]) : 'Your progress is saved on this device.'}</p>

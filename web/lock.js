@@ -44,6 +44,16 @@
     };
 
     function loadApp() {
+        // In the password-protected single-file build, the app code is embedded.
+        const embedded = ['bundle-app', 'bundle-tour'].map(id => document.getElementById(id));
+        if (embedded[0]) {
+            for (const el of embedded) {
+                const s = document.createElement('script');
+                s.textContent = el.textContent;
+                document.body.append(s);
+            }
+            return;
+        }
         for (const src of ['app.js', 'tour.js']) {
             const s = document.createElement('script');
             s.src = src;
