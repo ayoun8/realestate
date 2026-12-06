@@ -1,1 +1,3 @@
-# Real Estate Training\n\nFieldwork agent workspace and beginner training materials.
+# Real Estate Training
+
+Fieldwork agent workspace source. The hosted website is published separately.
