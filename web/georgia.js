@@ -43,19 +43,31 @@
         festival: local("Discover Atlanta · 2026 Korean Festival in Atlanta (Sept. 20, 2026)", "https://discoveratlanta.com/event/detail/2026-korean-festival-in-atlanta/2026-09-20", "This date has passed. Use it to find the organizer and ask about next year’s participation rules.")
     };
 
+    const more = {
+        cfr: off("United States", "eCFR · 24 CFR Part 100 (includes § 100.75 on discriminatory ads and statements)", "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-I/part-100", "The federal regulation describing discriminatory housing practices, including advertisements, statements and notices."),
+        settlement: off("United States (NAR members and MLS participants)", "NAR · What the settlement means for buyers and sellers", "https://www.nar.realtor/the-facts/what-the-nar-settlement-means-for-home-buyers-and-sellers", "Since August 17, 2024, offers of compensation are no longer shown on REALTOR® MLSs, and buyers sign a written agreement before touring with an MLS participant."),
+        consulate: local("Consulate General of Korea in Atlanta · Mobile consular services", "https://www.mofa.go.kr/us-atlanta-en/brd/m_24389/view.do?seq=33", "Notice dated Aug. 11, 2026: monthly consular services at the Korean American Association building in Norcross. It shows where the community gathers; it is not a place to solicit."),
+        kagaa: local("Korean Association of the Greater Atlanta Area · Events", "https://www.kagaai.org/events", "Lists recent community events in Norcross (checked Dec. 6, 2026). Ask the association directly about future dates and participation rules."),
+        bpOpen: src("Practitioner account", "Individual experience", "BiggerPockets · A newer agent’s open house routine", "https://www.biggerpockets.com/posts/1350773", "A newer agent reports holding 2–3 open houses a week to meet buyers, and suggests asking office agents with listings. One person’s experience; the site blocks automated checks, so it was confirmed through search results."),
+        bpFirst: src("Practitioner account", "Individual experience", "BiggerPockets · How long until a new agent’s first deal?", "https://www.biggerpockets.com/forums/21/topics/798564-new-real-estate-agent-closing-deal", "The most popular reply says most new agents the writer met took at least 3–6 months to close a first deal. An anecdote, not data."),
+        inman: src("Practitioner account", "Individual experience", "Inman · How one new agent built a business on open houses (2019)", "https://inman.com/2019/12/24/how-this-newbie-closed-30-deals-annually-in-first-2-years", "Profiles one agent whose savings ran low before his first deals and who built his early business on regular open houses with active follow-up. An exceptional result, not typical."),
+        mega: src("Practitioner account", "Individual experience", "Reddit · r/realtors New Agent Megathread", "https://www.reddit.com/r/realtors/comments/6k5y3w/new_agent_megathread/", "A long-running collection of new-agent discussions, including requests for safety tips. Useful for perspective, not rules. Confirmed through a public mirror; Reddit blocks automated checks.")
+    };
     const G = window.guides;
     const add = (title, list) => { const g = G.find(x => x.title === title); if (g) g.sources.push(...list); };
     add("Set up with your broker", [ga.grec, ga.postLicense, ga.adRule, ga.adNews, ga.brreta, fed.coe]);
-    add("Find your first real estate clients", [fed.safety, fed.referralData]);
-    add("Host your first open house", [fed.safety]);
+    add("Find your first real estate clients", [fed.safety, more.bpOpen, more.mega, fed.referralData]);
+    add("Plan your first 90 days", [more.bpFirst]);
+    add("Work backward from $100,000", [more.bpFirst]);
+    add("Host your first open house", [fed.safety, more.bpOpen, more.inman]);
     add("Follow up after a conversation", [fed.dnc]);
-    add("Run a first buyer meeting", [ga.defs, ga.duties10, ga.gar2024, ga.exclusive]);
-    add("Build a fair home search", [fed.fha, fed.ads]);
+    add("Run a first buyer meeting", [ga.defs, ga.duties10, ga.gar2024, ga.exclusive, more.settlement, ga.dream, fed.counselor]);
+    add("Build a fair home search", [fed.fha, fed.ads, more.cfr]);
     add("Prepare an offer with your broker", [ga.gar2026, ga.earnest, ga.trust]);
     add("Prepare a seller pricing meeting", [ga.exclusive, ga.duties10]);
     add("Turn a signed contract into deadlines", [ga.earnest, ga.trust, ga.inspectors]);
     add("Walk a buyer through closing week", [ga.attorney, fed.scams]);
-    add("Meet clients who prefer Korean", [fed.language, fed.ads, fed.counselor, atl.emory, atl.kac, atl.cpacs, atl.library, atl.lilburn, atl.festival]);
+    add("Meet clients who prefer Korean", [fed.language, fed.ads, fed.counselor, atl.emory, more.kagaa, more.consulate, atl.kac, atl.cpacs, atl.library, atl.lilburn, atl.festival]);
 
     // Broker-review list added to the existing setup guide.
     const setup = G.find(x => x.title === "Set up with your broker");

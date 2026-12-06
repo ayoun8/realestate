@@ -50,7 +50,7 @@ let state;
 try {
     state = {
         ...defaults,
-        ...JSON.parse(localStorage.getItem('fieldwork-v1') || '{}')
+        ...JSON.parse(window.__fieldworkState || localStorage.getItem('fieldwork-v1') || '{}')
     }
 } catch {
     state = structuredClone(defaults)
@@ -78,6 +78,10 @@ function notice(text) {
 }
 
 function save() {
+    if (window.fieldworkLock?.enabled()) {
+        window.fieldworkLock.persist(state).catch(() => notice('This browser could not save your changes.'));
+        return;
+    }
     try {
         localStorage.setItem('fieldwork-v1', JSON.stringify(state))
     } catch {
@@ -267,20 +271,21 @@ function editContact(id) {
     }
 }
 const templates = {
-    'Ask to help at an open house': ['Could I help at an open house?', 'I’m a newly licensed agent in the office. Could I help set up or shadow you at an upcoming open house? I’d like to learn how you welcome visitors and follow up afterward.'],
-    'Community organizer request': ['A bilingual homebuyer Q&A for your community', 'I’m a licensed real estate agent with [brokerage]. Would a short session on [specific topic] in Korean and English be helpful to your members? Anyone would be welcome. I’d be glad to follow your event and promotion guidelines. What questions have people been asking?'],
-    'Community organizer request · 한국어': ['한·영 주택 구입 설명회 문의', '저는 [중개회사 이름] 소속 부동산 중개인 [이름]입니다. 혹시 [구체적인 주제]에 대해 한국어와 영어로 짧은 설명회를 진행하면 회원분들께 도움이 될까요? 누구나 편하게 참석하실 수 있도록 준비하고, 행사 및 홍보 관련 지침도 따르겠습니다. 회원분들이 평소 궁금해하시는 점이 있다면 알려주시면 감사하겠습니다.',
-        'I am [name], a real estate agent with [brokerage name]. Would a short session in Korean and English on [specific topic] be helpful to your members? I will prepare it so anyone can comfortably attend, and I will follow your event and promotion guidelines. If there are questions your members often ask, I would be grateful if you could let me know.'],
-    'Session announcement · 한국어': ['[날짜] 무료 주택 구입 기초 설명회 (한국어·영어)', '[단체 이름]의 승인을 받아 무료 주택 구입 기초 설명회를 안내해 드립니다.\n\n• 일시: [날짜], [시간]\n• 장소: [장소]\n• 내용: 주택 구입 절차, 대출 견적서(Loan Estimate) 읽는 법, 클로징 송금 사기 예방\n• 진행: [이름] ([중개회사 이름], 회사 전화 [회사 전화번호])\n\n이 설명회는 교육 목적이며, 참석하신다고 해서 어떤 서비스도 계약하실 필요가 없습니다. 연락처는 원하시는 분께만 받겠습니다.',
-        'With the approval of [organization name], we are pleased to announce a free introductory homebuying session.\n\n• Date and time: [date], [time]\n• Place: [location]\n• Topics: the steps of buying a home, how to read a Loan Estimate, and how to avoid closing wire-fraud scams\n• Presenter: [name] ([brokerage name], office phone [office phone])\n\nThis session is for education. Attending does not commit you to any service. We will take contact information only from those who ask for it.'],
-    'Follow-up after a session · 한국어': ['요청하신 주택 구입 자료를 보내드립니다', '[날짜] 설명회에 참석해 주셔서 감사합니다. 요청하신 [자료 이름]을 첨부해 드립니다.\n\n추가로 궁금하신 점이 있으시면 이 메일에 회신해 주시거나 [전화번호]로 연락 주십시오. 앞으로 이런 안내를 받고 싶지 않으시면 회신으로 알려 주시면 더 이상 연락드리지 않겠습니다.',
-        'Thank you for attending the session on [date]. I have attached the [resource name] you requested.\n\nIf you have any other questions, please reply to this email or call me at [phone number]. If you would prefer not to receive messages like this in the future, simply reply and I will not contact you again.'],
-    'Professional introduction': ['Introduction: [Your name], [Brokerage]', 'I am a licensed real estate agent with [Brokerage] in [service area]. I help buyers and sellers plan their move, price or find a home, and manage each step from contract to closing. Service is available in English and Korean.\n\nIf you or someone you know is considering a purchase or sale, reply to this email or call me at [phone] to arrange a no-obligation conversation. If you would prefer not to hear from me, reply and I will not contact you again.'],
-    'Open-house follow-up': ['Follow-up from [Property Address]', 'Thank you for visiting the open house at [property address]. You asked about [specific question]. I confirmed the following with the listing agent: [verified information]. Please let me know if you would like any additional information.'],
-    'Buyer consultation': ['Home-buying consultation', 'Thank you for speaking with me about your home search. I would be glad to schedule a consultation to discuss your priorities, timing, and questions about the buying process. Would [date and time] be convenient?'],
-    'Seller update': ['Weekly update for [Property Address]', 'Here is the activity for your property this week: [verified showings and feedback]. [Add relevant, verified market update.] I recommend that we review the information together and discuss any next steps. Would [date and time] work for you?'],
-    'Broker shadow request': ['Request to observe an appointment', 'I am building my real estate practice and would appreciate the opportunity to observe an upcoming appointment, with the client’s permission. I will prepare in advance and follow your guidance on confidentiality and office procedures. Please let me know if there is an appropriate opportunity.']
+    'Professional introduction': ['An introduction from [Your name], [Brokerage]', 'I hope this note finds you well. I am writing to introduce myself as a licensed real estate agent with [Brokerage], serving buyers and sellers in [service area].\n\nBuying or selling a home is one of the most significant decisions a family makes, and I would be honored to help you through each step with care: planning, finding or pricing a home, and every stage from contract to closing. I am glad to assist in English or Korean.\n\nIf you or someone close to you is considering a move, I would welcome the opportunity to talk, with no obligation. You may reply to this email or call me at [phone].\n\nIf you would prefer not to receive messages from me, simply let me know and I will respect your wishes.'],
+    'Ask to help at an open house': ['A request to assist at an upcoming open house', 'I recently joined [Brokerage] and have great respect for the way you work with your clients. If it would be helpful, I would be grateful for the opportunity to assist at, or observe, one of your upcoming open houses.\n\nI would arrive early, follow your instructions and the seller’s wishes closely, and send you a written summary of visitors and their questions afterward. Thank you very much for considering it.'],
+    'Community organizer request': ['A proposal: a free bilingual homebuying session for your members', 'Thank you for the work you do for our community. My name is [Your name], and I am a licensed real estate agent with [Brokerage].\n\nIf you feel it would serve your members, I would be honored to offer a short, free educational session in Korean and English on [specific topic]. The session would be informational only, with no sales presentation, and I would gladly invite a HUD-approved housing counselor to join. I would follow your event and promotion guidelines, and I would not collect anyone’s contact information unless they ask me to follow up.\n\nIf this is not a good fit at this time, I completely understand. Thank you for your time and consideration.'],
+    'Community organizer request · 한국어': ['회원분들을 위한 무료 한·영 주택 구입 설명회를 제안드립니다', '늘 우리 한인 사회를 위해 애써 주셔서 진심으로 감사드립니다. 저는 [중개회사 이름] 소속 부동산 중개인 [이름]입니다.\n\n회원분들께 도움이 되리라 판단해 주신다면, [구체적인 주제]에 관해 한국어와 영어로 짧은 무료 설명회를 마련해 드리고 싶습니다. 설명회는 교육 목적으로만 진행하며 영업은 하지 않겠습니다. 원하시면 HUD 인증 주택 상담사도 함께 모시겠습니다. 행사 및 홍보 지침을 성실히 따르겠으며, 연락을 원하시는 분 외에는 개인 연락처를 받지 않겠습니다.\n\n지금 진행하기 어려우시더라도 충분히 이해합니다. 귀한 시간 내어 검토해 주셔서 감사합니다.',
+        'Thank you sincerely for all you do for our Korean community. I am [name], a real estate agent with [brokerage name].\n\nIf you feel it would help your members, I would like to offer a short, free session in Korean and English on [specific topic]. It would be for education only, with no sales. If you wish, I will also invite a HUD-approved housing counselor. I will faithfully follow your event and promotion guidelines and will not take anyone’s contact information unless they ask to be contacted.\n\nIf now is not a good time, I fully understand. Thank you for taking the time to consider this.'],
+    'Session announcement · 한국어': ['[날짜] 무료 주택 구입 기초 설명회 (한국어·영어)', '[단체 이름]의 승인을 받아 무료 주택 구입 기초 설명회를 안내해 드립니다. 내 집 마련을 준비하시는 분들께 작은 도움이 되기를 바랍니다.\n\n• 일시: [날짜], [시간]\n• 장소: [장소]\n• 내용: 주택 구입 절차, 대출 견적서(Loan Estimate) 읽는 법, 클로징 송금 사기 예방\n• 진행: [이름] ([중개회사 이름], 회사 전화 [회사 전화번호])\n\n이 설명회는 교육을 위한 자리이며, 참석하신다고 해서 어떤 서비스도 계약하실 필요가 없습니다. 연락처는 원하시는 분께만 받겠습니다. 편안한 마음으로 오셔서 궁금하신 점을 함께 나누어 주십시오.',
+        'With the approval of [organization name], we are pleased to invite you to a free introductory homebuying session. We hope it is a small help to those preparing to buy a home.\n\n• Date and time: [date], [time]\n• Place: [location]\n• Topics: the steps of buying a home, how to read a Loan Estimate, and how to avoid closing wire-fraud scams\n• Presenter: [name] ([brokerage name], office phone [office phone])\n\nThis session is for education. Attending does not commit you to any service, and contact information will be taken only from those who ask. Please come at ease and bring your questions.'],
+    'Follow-up after a session · 한국어': ['요청하신 주택 구입 자료를 보내드립니다', '[날짜] 설명회에 귀한 시간을 내어 참석해 주셔서 진심으로 감사드립니다. 요청하신 [자료 이름]을 첨부해 드립니다.\n\n더 궁금하신 점이 있으시면 언제든지 이 메일에 회신해 주시거나 [전화번호]로 편하게 연락 주십시오. 성심껏 도와드리겠습니다.\n\n앞으로 이런 안내를 받고 싶지 않으시면 회신으로 알려 주십시오. 더 이상 연락드리지 않겠습니다.',
+        'Thank you sincerely for taking the time to attend the session on [date]. I have attached the [resource name] you requested.\n\nIf you have any other questions, please feel free to reply to this email or call me at [phone number] at any time. I will be glad to help in any way I can.\n\nIf you would prefer not to receive messages like this, please reply and I will not contact you again.'],
+    'Open-house follow-up': ['Thank you for visiting [Property Address]', 'Thank you for taking the time to visit the open house at [property address]. It was a pleasure to meet you.\n\nYou asked about [specific question]. I confirmed the following with the listing agent: [verified information].\n\nIf any other questions come to mind, I would be glad to help. Should you prefer not to hear from me again, simply let me know.'],
+    'Buyer consultation': ['An invitation to a home-buying consultation', 'Thank you for speaking with me about your home search. I enjoyed learning about your plans, and I would be glad to help.\n\nI would like to invite you to a consultation to discuss your priorities, timing and any questions about the buying process, including how I would work for you and how my compensation is agreed. Would [date and time] be convenient? I am also happy to meet at another time that suits you.'],
+    'Seller update': ['This week’s update for [Property Address]', 'Thank you for your continued trust. Here is this week’s activity for your home: [verified showings and feedback]. [Add a relevant, verified market update.]\n\nI would welcome the chance to review this with you and discuss any next steps. Would [date and time] work for you?'],
+    'Broker shadow request': ['A request to observe an upcoming appointment', 'Thank you for your guidance as I build my practice at [Brokerage]. I would be grateful for the opportunity to observe one of your upcoming appointments, with the client’s permission.\n\nI will prepare in advance and carefully follow your direction on confidentiality and office procedures. Please let me know if a suitable opportunity arises. Thank you very much.']
 };
+
 let draftContact = '',
     draftCache = null;
 
@@ -296,18 +301,18 @@ function outreach() {
             t = templates[el.template.value];
         el.email.value = person?.email || '';
         el.subject.value = t[0];
-        $('#translation').innerHTML = t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
+        $('#translation').innerHTML = t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p data-no-i18n>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
         if (el.template.value.endsWith('한국어')) {
-            el.body.value = '안녕하세요.\n\n' + t[1] + '\n\n감사합니다.\n[이름 / 중개회사 / 회사 전화번호]';
+            el.body.value = (person ? person.name + '님께' : '[성함]님께') + ',\n\n안녕하십니까.\n\n' + t[1] + '\n\n감사합니다.\n[이름] 드림\n[중개회사 이름] · [회사 전화번호]';
             return
         }
-        el.body.value = (person ? 'Dear ' + person.name.split(' ')[0] : 'Hello') + ',\n\n' + t[1] + '\n\nBest,\n[Your name and brokerage]'
+        el.body.value = (person ? 'Dear ' + person.name : 'Dear [Name]') + ',\n\n' + t[1] + '\n\nWith warm regards,\n[Your name]\n[Brokerage] · [Office phone]'
     }
     if (!draft.body || c) fill();
     else {
         el.body.value = draft.body;
         const t = templates[el.template.value];
-        $('#translation').innerHTML = t && t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
+        $('#translation').innerHTML = t && t[2] ? '<h3>English meaning</h3><p class="meta">For your review. Send the Korean version above.</p><p data-no-i18n>' + esc(t[2]).replace(/\n/g, '<br>') + '</p>' : '';
     }
     $('#copyDraft').onclick = async () => {
         const text = el.subject.value + '\n\n' + el.body.value;
@@ -407,12 +412,24 @@ function progressDialog() {
     dialog('Where your progress is saved', '<p>Your lessons, checklists, contacts and calculator figures are saved <strong>in this web browser on this device only</strong>. They are not sent to us or to anyone else, and they do not appear on another computer or phone.</p>' +
         '<p>If you clear your browser data or switch devices, copy a backup first. To move your progress, paste the backup on the other device.</p>' +
         '<label class="field">Backup text<textarea id="backupText" rows="5"></textarea></label>' +
-        '<div class="actions"><button class="secondary" type="button" id="backupCopy">Copy my backup</button><button class="secondary" type="button" id="backupLoad">Restore from pasted backup</button></div><p class="meta" id="backupStatus" aria-live="polite"></p>');
+        '<div class="actions"><button class="secondary" type="button" id="backupCopy">Copy my backup</button><button class="secondary" type="button" id="backupLoad">Restore from pasted backup</button></div><p class="meta" id="backupStatus" aria-live="polite"></p>' +
+        '<h3>Passcode for this device</h3>' + (window.fieldworkLock?.enabled() ?
+            '<p>A passcode is on. Your saved progress and contacts on this device are encrypted and stay locked until the passcode is entered.</p><div class="actions"><button class="secondary" type="button" id="lockNow">Lock now</button><button class="secondary" type="button" id="lockOff">Turn off passcode</button></div>' :
+            '<p>Set a passcode so no one else using this computer or phone can open your saved progress and contacts. Each device needs its own passcode. If the passcode is forgotten, the saved data cannot be recovered, so copy a backup first.</p><form id="lockForm"><label class="field">New passcode (at least 6 characters)<input id="lockCode" type="password" autocomplete="new-password" minlength="6" required></label><label class="field">Type it again<input id="lockCode2" type="password" autocomplete="new-password" minlength="6" required></label><button class="primary">Set passcode</button></form>') +
+        '<p class="meta" id="lockStatus" aria-live="polite"></p>');
     $('#backupText').value = JSON.stringify(state);
     $('#backupCopy').onclick = async () => {
         try { await navigator.clipboard.writeText($('#backupText').value); $('#backupStatus').textContent = 'Copied. Save it somewhere safe, such as a note or an email to yourself.'; }
         catch { $('#backupText').select(); $('#backupStatus').textContent = 'Select the text above and copy it.'; }
     };
+    if ($('#lockForm')) $('#lockForm').onsubmit = async e => {
+        e.preventDefault();
+        if ($('#lockCode').value !== $('#lockCode2').value) { $('#lockStatus').textContent = 'The two passcodes don’t match.'; return; }
+        try { await window.fieldworkLock.set($('#lockCode').value, state); progressDialog(); $('#lockStatus').textContent = 'Passcode set. You will be asked for it the next time this page opens.'; }
+        catch { $('#lockStatus').textContent = 'This browser could not set a passcode.'; }
+    };
+    if ($('#lockNow')) $('#lockNow').onclick = () => window.fieldworkLock.lockNow();
+    if ($('#lockOff')) $('#lockOff').onclick = () => { window.fieldworkLock.remove(state); progressDialog(); $('#lockStatus').textContent = 'Passcode turned off.'; };
     $('#backupLoad').onclick = () => {
         try {
             const data = JSON.parse($('#backupText').value);
