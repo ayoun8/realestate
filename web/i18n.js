@@ -1,10 +1,11 @@
-// Korean / English switch. English is the source text. In Korean mode every
+// Korean / English switch (Korean by default). English is the source text. In Korean mode every
 // text node and label that has an entry in window.KO (ko.js) is shown in Korean.
 // Typed-in content (contacts, drafts) is never translated.
 (() => {
     const KEY = 'fieldwork-lang';
-    let lang = 'en';
-    try { lang = localStorage.getItem(KEY) || 'en'; } catch {}
+    // Korean is the default; the header button switches to English and the choice is remembered.
+    let lang = 'ko';
+    try { lang = localStorage.getItem(KEY) || 'ko'; } catch {}
     const norm = s => s.replace(/\s+/g, ' ').trim();
     const ATTRS = ['placeholder', 'aria-label', 'title'];
     function tr(text) {
